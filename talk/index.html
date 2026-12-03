@@ -87,7 +87,7 @@
 
   <footer>
     <p>The call is transcribed so I can follow up; it is not recorded. Calls end after 5 minutes. The assistant is an AI and can get things wrong.</p>
-    <p>Built with Claude Code · voice by <a href="https://vapi.ai">Vapi</a> · <a href="https://github.com/MrKatha/MrKatha.github.io">source</a></p>
+    <p>Built with Claude Code · AI by Claude Haiku 5.5 · voice by <a href="https://vapi.ai">Vapi</a> and ElevenLabs · <a href="https://github.com/MrKatha/MrKatha.github.io">source</a></p>
   </footer>
 </main>
 
@@ -96,6 +96,7 @@
   const PUBLIC_KEY = "23644dd7-73b8-4722-9bd9-9981bf23ceee";
   const ASSISTANT = "565fd9e8-717f-4720-bcf1-ade6b3c61c67";
   const MAX_SECONDS = 300;
+  const DEBUG = new URLSearchParams(location.search).has("debug");
 
   const $ = (id) => document.getElementById(id);
   const callBtn = $("call"), muteBtn = $("mute"), wave = $("wave"), list = $("transcript");
@@ -173,6 +174,12 @@
       tick(); timer = setInterval(tick, 1000);
       requestAnimationFrame(draw);
     });
+    // say what is happening while the call connects (add ?debug to the URL to log each stage's duration)
+    const STEPS = { "web-call-creation": "Setting up the call…", "daily-call-join": "Connecting the audio…", "audio-observer-setup": "The AI is picking up…" };
+    vapi.on("call-start-progress", (e) => {
+      if (DEBUG) console.log(`progress ${e.stage} ${e.status} ${e.duration ?? ""}`);
+      if (!live && e.status === "started" && STEPS[e.stage]) setStatus(STEPS[e.stage], "busy");
+    });
     vapi.on("call-end", () => ended("Call ended. Thanks for talking to my AI."));
     vapi.on("speech-start", () => { who = "ai"; });
     vapi.on("speech-end", () => { who = ""; });
@@ -195,7 +202,7 @@
     showError("");
     if (live) { callBtn.disabled = true; vapi.stop(); return; }
     callBtn.disabled = true;
-    setStatus("Connecting… this takes a few seconds.", "busy");
+    setStatus("Connecting…", "busy");
     try {
       await (await load()).start(ASSISTANT);
     } catch (e) {
