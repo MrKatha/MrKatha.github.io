@@ -103,7 +103,7 @@
   const bars = Array.from({ length: BARS }, () => wave.appendChild(document.createElement("span")));
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
-  let vapi = null, live = false, timer = null, started = 0, partial = null, level = 0, who = "";
+  let vapi = null, live = false, timer = null, started = 0, row = null, level = 0, who = "";
 
   function setStatus(text, state) { $("status").textContent = text; $("status-row").dataset.state = state; }
   function showError(text) { $("error").textContent = text; }
@@ -121,17 +121,18 @@
     if (live) requestAnimationFrame(draw);
   }
 
+  // one row per turn: Vapi sends a turn in pieces (partial, then final), so finals are joined until the speaker changes
   function addLine(role, text, isPartial) {
-    if (!partial || partial.dataset.role !== role) {
-      partial = document.createElement("li");
-      partial.dataset.role = role;
-      partial.className = role === "assistant" ? "ai" : "you";
-      partial.innerHTML = `<b>${role === "assistant" ? "AI" : "YOU"}</b><span></span>`;
-      list.appendChild(partial);
+    if (!row || row.role !== role) {
+      const li = document.createElement("li");
+      li.className = role === "assistant" ? "ai" : "you";
+      li.innerHTML = `<b>${role === "assistant" ? "AI" : "YOU"}</b><span></span>`;
+      list.appendChild(li);
+      row = { role, li, done: "" };
     }
-    partial.querySelector("span").textContent = text;
-    partial.classList.toggle("partial", isPartial);
-    if (!isPartial) partial = null;
+    if (!isPartial) row.done = `${row.done} ${text}`.trim();
+    row.li.querySelector("span").textContent = isPartial ? `${row.done} ${text}`.trim() : row.done;
+    row.li.classList.toggle("partial", isPartial);
     list.scrollTop = list.scrollHeight;
   }
 
@@ -154,13 +155,18 @@
     setStatus(text, "idle");
   }
 
-  async function load() {
-    if (vapi) return vapi;
+  // one load, shared by the idle preload and the button; a failed load is tried again on the next click
+  let loading = null;
+  function load() {
+    loading ??= setup().catch((e) => { loading = null; throw e; });
+    return loading;
+  }
+  async function setup() {
     const mod = await import("https://esm.sh/@vapi-ai/web@3.1.1");
     const Vapi = mod.default?.default ?? mod.default;
     vapi = new Vapi(PUBLIC_KEY);
     vapi.on("call-start", () => {
-      live = true; started = Date.now();
+      live = true; started = Date.now(); row = null;
       callBtn.textContent = "End the call"; callBtn.dataset.live = ""; callBtn.disabled = false;
       muteBtn.hidden = false;
       setStatus("Live. Say hello.", "live");
@@ -189,7 +195,7 @@
     showError("");
     if (live) { callBtn.disabled = true; vapi.stop(); return; }
     callBtn.disabled = true;
-    setStatus("Connecting…", "busy");
+    setStatus("Connecting… this takes a few seconds.", "busy");
     try {
       await (await load()).start(ASSISTANT);
     } catch (e) {
@@ -207,6 +213,8 @@
   });
 
   draw();
+  // fetch the voice SDK while the visitor reads, so Start connects sooner
+  (window.requestIdleCallback || setTimeout)(() => load().catch(() => {}));
 </script>
 </body>
 </html>
