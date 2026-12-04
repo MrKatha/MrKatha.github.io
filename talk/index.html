@@ -66,7 +66,7 @@
 <main>
   <div class="top"><span>Mr. Katha · voice</span><a href="https://github.com/MrKatha">← GitHub profile</a></div>
   <h1>Talk to my AI</h1>
-  <p class="lead">A voice assistant that knows my work, my companies and how I build. Ask it anything, or tell it what you want built and it will tell you how I'd approach it.</p>
+  <p class="lead">A voice assistant that knows my work, my companies and how I build. Ask it anything, or tell it what you want built: it tells you how I'd approach it and can book our call while you talk. English, Arabic or Urdu.</p>
 
   <section class="stage" aria-labelledby="call-title">
     <h2 id="call-title" class="sr">Voice call</h2>
@@ -89,7 +89,7 @@
   </div>
 
   <footer>
-    <p>The call is transcribed so I can follow up; it is not recorded. Calls end after 5 minutes. The assistant is an AI and can get things wrong.</p>
+    <p>The call is transcribed so I can follow up; it is not recorded. Calls end after 7 minutes. The assistant is an AI and can get things wrong.</p>
     <p>Built with Claude Code · AI by Claude Haiku 5.5 · voice by <a href="https://vapi.ai" target="_blank" rel="noopener">Vapi</a> and ElevenLabs · <a href="https://github.com/MrKatha/MrKatha.github.io" target="_blank" rel="noopener">source</a></p>
   </footer>
 </main>
@@ -98,7 +98,7 @@
   // Public values only: the key works from this site and for this one assistant (restricted in Vapi).
   const PUBLIC_KEY = "23644dd7-73b8-4722-9bd9-9981bf23ceee";
   const ASSISTANT = "565fd9e8-717f-4720-bcf1-ade6b3c61c67";
-  const MAX_SECONDS = 300;
+  const MAX_SECONDS = 420;
   const DEBUG = new URLSearchParams(location.search).has("debug");
 
   const $ = (id) => document.getElementById(id);
