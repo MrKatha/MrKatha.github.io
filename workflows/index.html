@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside my n8n workflows · Muhammad Sohaib Amin</title>
+<meta name="description" content="Real n8n workflows built and run by Muhammad Sohaib Amin, opened in n8n's own canvas: zoom, pan and click any node.">
+<meta property="og:title" content="Inside my n8n workflows">
+<meta property="og:description" content="Real workflows from my n8n, opened in n8n's own canvas. Zoom, pan and click any node.">
+<meta name="color-scheme" content="dark light">
+<!--
+  The workflows come from github.com/MrKatha/MrKatha/data/workflows: skeletons synced from my n8n by
+  scripts/n8n-sync.mjs (nodes, positions and connections; no prompts, code, URLs or keys). This page never changes
+  when a workflow does: it reads the list and the workflows from there.
+  The canvas is n8n's preview component (<n8n-demo>, ISC, github.com/n8n-io/n8n-demo-webcomponent), pinned and
+  checked by hash; it shows each workflow through n8n's hosted preview service.
+-->
+<style>
+  :root {
+    --bg: #0A0A0A; --surface: #121212; --fg: #EDEDED; --fg2: #A3A3A3; --fg3: #5C5C5C; --line: #262626;
+    --accent: #D97757; --accent-text: #D97757;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #FAFAFA; --surface: #FFFFFF; --fg: #0A0A0A; --fg2: #525252; --fg3: #A3A3A3; --line: #E5E5E5; --accent-text: #A8502F; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+  main { max-width: 1120px; margin: 0 auto; padding: 48px 24px 64px; }
+  a { color: var(--accent-text); }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .top { display: flex; justify-content: space-between; gap: 16px; font: 700 11px/1.5 var(--mono); letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent-text); }
+  .top a { color: var(--fg2); text-decoration: none; letter-spacing: 0.05em; }
+  .top a:hover { color: var(--fg); }
+  h1 { font-size: 44px; line-height: 1.1; letter-spacing: -0.02em; margin: 32px 0 16px; }
+  .lead { font-size: 20px; line-height: 1.5; color: var(--fg2); margin: 0 0 16px; max-width: 36em; }
+  .note { font: 13px/1.5 var(--mono); color: var(--fg3); margin: 0 0 48px; max-width: 60em; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 64px; }
+  nav a { font: 600 13px/1 var(--sans); min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 22px; color: var(--fg); text-decoration: none; transition: border-color 150ms var(--ease); }
+  nav a:hover { border-color: var(--fg3); }
+  section { margin: 0 0 96px; scroll-margin-top: 24px; }
+  .kind { font: 700 12px/1.5 var(--mono); letter-spacing: 0.15em; color: var(--accent-text); margin: 0 0 8px; }
+  h2 { font-size: 28px; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 8px; }
+  .how { font-size: 15px; color: var(--fg2); margin: 0 0 8px; max-width: 46em; }
+  .facts { font: 12px/1.5 var(--mono); color: var(--fg3); margin: 0 0 24px; }
+  .canvas { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
+  n8n-demo { display: block; --n8n-workflow-min-height: 560px; --n8n-iframe-border-radius: 0; --n8n-overlay-background-color: var(--accent); --n8n-interact-button-color: #0A0A0A; }
+  @media (max-width: 760px) { h1 { font-size: 28px; } .lead { font-size: 17px; } n8n-demo { --n8n-workflow-min-height: 400px; } }
+  .more { margin: 16px 0 0; font-size: 15px; }
+  .state { color: var(--fg2); }
+  footer { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 13px; color: var(--fg2); }
+  footer p { margin: 0 0 8px; }
+</style>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@n8n_io/n8n-demo-component@1.0.20/n8n-demo.bundled.js" integrity="sha384-aFom9fiO8R2aGLz5XooQK70H33kayU/NpPVVA0OayjMc7Qg+gePQOJOEINwGSx1q" crossorigin="anonymous"></script>
+</head>
+<body>
+<main>
+  <div class="top"><span>Inside the workflows</span><a href="https://github.com/MrKatha">GitHub profile ↗</a></div>
+  <h1>Real workflows from my n8n</h1>
+  <p class="lead">Workflows I built and run, opened in n8n's own canvas. Zoom, pan and click any node to see what it is and how it connects.</p>
+  <p class="note">Structure only: the nodes, where they sit and how they connect. Prompts, code, URLs, keys and client data stay in my n8n.</p>
+  <nav id="nav" aria-label="Workflows"></nav>
+  <div id="flows"><p class="state">Loading the workflows…</p></div>
+  <noscript><p class="state">The canvases need JavaScript. The same workflows are on <a href="https://github.com/MrKatha">my GitHub profile</a>.</p></noscript>
+  <footer>
+    <p>Muhammad Sohaib Amin · AI Implementation Engineer &amp; Solution Consultant · <a href="https://github.com/MrKatha">github.com/MrKatha</a> · <a href="https://mrkatha.github.io/talk/">talk to my AI</a></p>
+    <p>Canvas by n8n's open-source preview component. Workflows synced from my n8n into <a href="https://github.com/MrKatha/MrKatha/tree/main/data/workflows">the profile repo</a>.</p>
+  </footer>
+</main>
+<script type="module">
+  const RAW = "https://raw.githubusercontent.com/MrKatha/MrKatha/main/data/workflows/";
+  const CASES = "https://msa.cuneihive.com/projects/";
+  const flowsEl = document.getElementById("flows"), navEl = document.getElementById("nav");
+  const theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+  try {
+    const list = await fetch(RAW + "index.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    const flows = await Promise.all(list.map((f) => fetch(RAW + f.slug + ".json").then((r) => r.json())));
+    flowsEl.replaceChildren();
+    list.forEach((f, i) => {
+      navEl.append(el("a", { href: "#" + f.slug, textContent: f.title }));
+      const demo = document.createElement("n8n-demo");
+      demo.setAttribute("theme", theme);
+      demo.setAttribute("hidecanvaserrors", "true");
+      demo.setAttribute("clicktointeract", "true");
+      demo.setAttribute("workflow", JSON.stringify({ nodes: flows[i].nodes, connections: flows[i].connections }));
+      const facts = [`${f.stats.nodes.toLocaleString("en-US")} nodes`, ...f.stats.apps].join("  ·  ");
+      const section = el("section", { id: f.slug },
+        el("p", { className: "kind", textContent: f.kind }),
+        el("h2", { textContent: f.title }),
+        el("p", { className: "how", textContent: f.how }),
+        el("p", { className: "facts", textContent: facts }),
+        el("div", { className: "canvas" }, demo));
+      if (f.case) section.append(el("p", { className: "more" }, el("a", { href: CASES + f.case, textContent: "Read the case study ↗" })));
+      flowsEl.append(section);
+    });
+    if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+  } catch {
+    flowsEl.replaceChildren(el("p", { className: "state" }, "Couldn't load the workflows just now. Try again in a moment, or see them on ", el("a", { href: "https://github.com/MrKatha", textContent: "my GitHub profile" }), "."));
+  }
+</script>
+</body>
+</html>
