@@ -8,98 +8,201 @@
 <meta property="og:title" content="Inside my n8n workflows">
 <meta property="og:description" content="Real workflows from my n8n, opened in n8n's own canvas. Zoom, pan and click any node.">
 <meta name="color-scheme" content="dark light">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://raw.githubusercontent.com">
+<link rel="preconnect" href="https://n8n-preview-service.internal.n8n.cloud">
 <!--
-  The workflows come from github.com/MrKatha/MrKatha/data/workflows: skeletons synced from my n8n by
-  scripts/n8n-sync.mjs (nodes, positions and connections; no prompts, code, URLs or keys). This page never changes
-  when a workflow does: it reads the list and the workflows from there.
-  The canvas is n8n's preview component (<n8n-demo>, ISC, github.com/n8n-io/n8n-demo-webcomponent), pinned and
-  checked by hash; it shows each workflow through n8n's hosted preview service.
+  The list, the pictures and the workflows come from github.com/MrKatha/MrKatha (data/workflows, assets/flows), kept
+  in step with my n8n by that repo's build: skeletons only (nodes, positions and connections; no prompts, code, URLs
+  or keys). This page never changes when a workflow does.
+  Speed: the pictures show at once. The live canvas is n8n's preview component (<n8n-demo>, ISC,
+  github.com/n8n-io/n8n-demo-webcomponent), which runs n8n's real editor in a frame from n8n's preview service: about
+  9 MB and several seconds to start. So the page keeps ONE viewer, starts it in the background when the page opens
+  (not on phones, slow connections or Save-Data), and switches workflows inside it, which takes a second or two.
 -->
 <style>
   :root {
-    --bg: #0A0A0A; --surface: #121212; --fg: #EDEDED; --fg2: #A3A3A3; --fg3: #5C5C5C; --line: #262626;
+    --bg: #0A0A0A; --surface: #121212; --fg: #EDEDED; --fg2: #A3A3A3; --fg3: #737373; --line: #262626;
     --accent: #D97757; --accent-text: #D97757;
     --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", Helvetica, Arial, sans-serif;
     --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
     --ease: cubic-bezier(0.4, 0, 0.2, 1);
+    --dialog-h: min(900px, calc(100dvh - 32px)); --bar-h: 61px;
   }
   @media (prefers-color-scheme: light) {
-    :root { --bg: #FAFAFA; --surface: #FFFFFF; --fg: #0A0A0A; --fg2: #525252; --fg3: #A3A3A3; --line: #E5E5E5; --accent-text: #A8502F; }
+    :root { --bg: #FAFAFA; --surface: #FFFFFF; --fg: #0A0A0A; --fg2: #525252; --fg3: #737373; --line: #E5E5E5; --accent-text: #A8502F; }
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
   main { max-width: 1120px; margin: 0 auto; padding: 48px 24px 64px; }
   a { color: var(--accent-text); }
-  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .top { display: flex; justify-content: space-between; gap: 16px; font: 700 11px/1.5 var(--mono); letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent-text); }
   .top a { color: var(--fg2); text-decoration: none; letter-spacing: 0.05em; }
   .top a:hover { color: var(--fg); }
   h1 { font-size: 44px; line-height: 1.1; letter-spacing: -0.02em; margin: 32px 0 16px; }
   .lead { font-size: 20px; line-height: 1.5; color: var(--fg2); margin: 0 0 16px; max-width: 36em; }
   .note { font: 13px/1.5 var(--mono); color: var(--fg3); margin: 0 0 48px; max-width: 60em; }
-  nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 64px; }
-  nav a { font: 600 13px/1 var(--sans); min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 22px; color: var(--fg); text-decoration: none; transition: border-color 150ms var(--ease); }
-  nav a:hover { border-color: var(--fg3); }
-  section { margin: 0 0 96px; scroll-margin-top: 24px; }
-  .kind { font: 700 12px/1.5 var(--mono); letter-spacing: 0.15em; color: var(--accent-text); margin: 0 0 8px; }
-  h2 { font-size: 28px; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 8px; }
-  .how { font-size: 15px; color: var(--fg2); margin: 0 0 8px; max-width: 46em; }
-  .facts { font: 12px/1.5 var(--mono); color: var(--fg3); margin: 0 0 24px; }
-  /* the canvas keeps its height before n8n's component has loaded, so the page does not jump (and #links land) */
-  .canvas { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); min-height: 562px; }
-  n8n-demo { display: block; --n8n-workflow-min-height: 560px; --n8n-iframe-border-radius: 0; --n8n-overlay-background-color: var(--accent); --n8n-interact-button-color: #0A0A0A; }
-  @media (max-width: 760px) { h1 { font-size: 28px; } .lead { font-size: 17px; } n8n-demo { --n8n-workflow-min-height: 400px; } .canvas { min-height: 0; } }
-  .more { margin: 16px 0 0; font-size: 15px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr)); gap: 48px 32px; }
+  .card { display: flex; flex-direction: column; scroll-margin-top: 24px; }
+  .poster { display: block; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); cursor: pointer; position: relative; transition: border-color 150ms var(--ease); }
+  .poster:hover { border-color: var(--fg3); }
+  .poster img { display: block; width: 100%; height: auto; aspect-ratio: 1116 / 600; }
+  .poster .open { position: absolute; right: 12px; bottom: 12px; font: 600 13px/1 var(--sans); padding: 8px 12px; border-radius: 16px; background: var(--bg); color: var(--fg); border: 1px solid var(--line); opacity: 0.92; }
+  .kind { font: 700 12px/1.5 var(--mono); letter-spacing: 0.15em; color: var(--accent-text); margin: 16px 0 4px; }
+  h2 { font-size: 20px; line-height: 1.2; margin: 0 0 8px; }
+  .how { color: var(--fg2); margin: 0 0 8px; }
+  .facts { font: 12px/1.5 var(--mono); color: var(--fg3); margin: 0 0 8px; }
+  .more { margin: 0; }
   .state { color: var(--fg2); }
-  footer { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 13px; color: var(--fg2); }
+
+  /* the viewer: one n8n canvas, reused for every workflow */
+  dialog { width: min(1280px, calc(100vw - 32px)); height: var(--dialog-h); max-width: none; max-height: none; padding: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--fg); overflow: hidden; }
+  dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 24px; border-bottom: 1px solid var(--line); height: var(--bar-h); }
+  .bar .what { flex: 1; min-width: 0; }
+  .bar .what p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar .what .kind { font-size: 11px; }
+  .bar .what .t { font-weight: 600; }
+  .bar a, .bar button { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 12px; border: 1px solid var(--line); border-radius: 22px; background: none; color: var(--fg); font: 600 13px/1 var(--sans); text-decoration: none; cursor: pointer; transition: border-color 150ms var(--ease); }
+  .bar a:hover, .bar button:hover { border-color: var(--fg3); }
+  .bar a[hidden] { display: none; }
+  .stage { position: relative; height: calc(var(--dialog-h) - var(--bar-h) - 2px); }
+  .stage n8n-demo { display: block; --n8n-workflow-min-height: calc(var(--dialog-h) - var(--bar-h) - 2px); --n8n-iframe-border-radius: 0; }
+  .cover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; background: var(--surface); transition: opacity 250ms var(--ease); }
+  .cover img { max-width: 100%; max-height: calc(100% - 64px); object-fit: contain; opacity: 0.5; }
+  .cover p { margin: 0; font: 13px/1.5 var(--mono); color: var(--fg2); text-align: center; }
+  .cover.gone { opacity: 0; pointer-events: none; }
+  @media (max-width: 760px) {
+    :root { --dialog-h: 100dvh; }
+    h1 { font-size: 28px; } .lead { font-size: 17px; }
+    dialog { width: 100vw; border-radius: 0; border: 0; }
+    .bar .hide-s { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .cover, .poster { transition: none; } }
+  footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 13px; color: var(--fg2); }
   footer p { margin: 0 0 8px; }
 </style>
-<script type="module" src="https://cdn.jsdelivr.net/npm/@n8n_io/n8n-demo-component@1.0.20/n8n-demo.bundled.js" integrity="sha384-aFom9fiO8R2aGLz5XooQK70H33kayU/NpPVVA0OayjMc7Qg+gePQOJOEINwGSx1q" crossorigin="anonymous"></script>
 </head>
 <body>
 <main>
   <div class="top"><span>Inside the workflows</span><a href="https://github.com/MrKatha">GitHub profile ↗</a></div>
   <h1>Real workflows from my n8n</h1>
-  <p class="lead">Workflows I built and run, opened in n8n's own canvas. Zoom, pan and click any node to see what it is and how it connects.</p>
+  <p class="lead">Workflows I built and run. Open any of them in n8n's own canvas to zoom, pan and click through every node.</p>
   <p class="note">Structure only: the nodes, where they sit and how they connect. Prompts, code, URLs, keys and client data stay in my n8n.</p>
-  <nav id="nav" aria-label="Workflows"></nav>
-  <div id="flows"><p class="state">Loading the workflows…</p></div>
-  <noscript><p class="state">The canvases need JavaScript. The same workflows are on <a href="https://github.com/MrKatha">my GitHub profile</a>.</p></noscript>
+  <div class="grid" id="grid"><p class="state">Loading the workflows…</p></div>
+  <noscript><p class="state">This page needs JavaScript. The same workflows are on <a href="https://github.com/MrKatha">my GitHub profile</a>.</p></noscript>
   <footer>
-    <p>Muhammad Sohaib Amin · AI Implementation Engineer &amp; Solution Consultant · <a href="https://github.com/MrKatha">github.com/MrKatha</a> · <a href="https://mrkatha.github.io/talk/">talk to my AI</a></p>
+    <p>Muhammad Sohaib Amin · AI Implementation Engineer &amp; Solution Consultant · <a href="https://github.com/MrKatha">github.com/MrKatha</a> · <a href="/talk/">talk to my AI</a></p>
     <p>Canvas by n8n's open-source preview component. Workflows synced from my n8n into <a href="https://github.com/MrKatha/MrKatha/tree/main/data/workflows">the profile repo</a>.</p>
   </footer>
 </main>
+
+<dialog id="viewer" aria-labelledby="v-title">
+  <div class="bar">
+    <div class="what"><p class="kind" id="v-kind"></p><p class="t" id="v-title"></p></div>
+    <a id="v-case" class="hide-s" href="#" target="_blank" rel="noopener">Case study ↗</a>
+    <button id="v-prev" type="button" aria-label="Previous workflow">‹</button>
+    <button id="v-next" type="button" aria-label="Next workflow">›</button>
+    <button id="v-close" type="button" aria-label="Close">✕</button>
+  </div>
+  <div class="stage" id="stage">
+    <div class="cover" id="cover"><img id="cover-img" alt=""><p id="cover-msg"></p></div>
+  </div>
+</dialog>
+
 <script type="module">
-  const RAW = "https://raw.githubusercontent.com/MrKatha/MrKatha/main/data/workflows/";
+  const REPO = "https://raw.githubusercontent.com/MrKatha/MrKatha/main/";
   const CASES = "https://msa.cuneihive.com/projects/";
-  const flowsEl = document.getElementById("flows"), navEl = document.getElementById("nav");
+  const DEMO = "https://cdn.jsdelivr.net/npm/@n8n_io/n8n-demo-component@1.0.20/n8n-demo.bundled.js";
+  const DEMO_SRI = "sha384-aFom9fiO8R2aGLz5XooQK70H33kayU/NpPVVA0OayjMc7Qg+gePQOJOEINwGSx1q";
+  const EMPTY = JSON.stringify({ nodes: [], connections: {} });
   const theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  const $ = (id) => document.getElementById(id);
   const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
-  try {
-    const list = await fetch(RAW + "index.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
-    const flows = await Promise.all(list.map((f) => fetch(RAW + f.slug + ".json").then((r) => r.json())));
-    flowsEl.replaceChildren();
-    list.forEach((f, i) => {
-      navEl.append(el("a", { href: "#" + f.slug, textContent: f.title }));
-      const demo = document.createElement("n8n-demo");
-      demo.setAttribute("theme", theme);
-      demo.setAttribute("hidecanvaserrors", "true");
-      demo.setAttribute("clicktointeract", "true");
-      demo.setAttribute("workflow", JSON.stringify({ nodes: flows[i].nodes, connections: flows[i].connections }));
-      const facts = [`${f.stats.nodes.toLocaleString("en-US")} nodes`, ...f.stats.apps].join("  ·  ");
-      const section = el("section", { id: f.slug },
-        el("p", { className: "kind", textContent: f.kind }),
-        el("h2", { textContent: f.title }),
-        el("p", { className: "how", textContent: f.how }),
-        el("p", { className: "facts", textContent: facts }),
-        el("div", { className: "canvas" }, demo));
-      if (f.case) section.append(el("p", { className: "more" }, el("a", { href: CASES + f.case, textContent: "Read the case study ↗" })));
-      flowsEl.append(section);
+  const poster = (f) => `${REPO}assets/flows/${f.slug}-all-${theme}.jpg?v=${f.rev || ""}`;
+
+  let list = [], current = -1, opener = null;
+  const cache = new Map(); // slug -> the workflow's skeleton (fetched once)
+  const load = (f) => {
+    if (!cache.has(f.slug)) cache.set(f.slug, fetch(`${REPO}data/workflows/${f.slug}.json?v=${f.rev || ""}`).then((r) => r.json()));
+    return cache.get(f.slug);
+  };
+
+  // ---- the one n8n viewer: started in the background, or on first use
+  let demo = null, ready = false, wanted = null, coverTimer = 0;
+  function startViewer() {
+    if (demo) return;
+    const s = document.createElement("script");
+    Object.assign(s, { type: "module", src: DEMO, integrity: DEMO_SRI, crossOrigin: "anonymous" });
+    document.head.append(s);
+    demo = document.createElement("n8n-demo");
+    // the component drops its frame if it gets no valid workflow, so it starts with an empty one
+    for (const [k, v] of Object.entries({ theme, hidecanvaserrors: "true", clicktointeract: "false", collapseformobile: "false", workflow: EMPTY })) demo.setAttribute(k, v);
+    $("stage").prepend(demo);
+    addEventListener("message", (e) => {
+      const frame = demo.shadowRoot?.getElementById("int_iframe");
+      if (!frame || e.source !== frame.contentWindow) return;
+      try { if (JSON.parse(e.data).command === "n8nReady") { ready = true; if (wanted) send(wanted); } } catch {}
     });
+  }
+  // hand a workflow to n8n, then lift the cover once it has had time to draw (bigger workflows take longer)
+  function send(job) {
+    wanted = null;
+    demo.workflow = JSON.stringify(job.wf);
+    if (demo.iframeVisible) demo.loadWorkflow(); // before its first showing, the component sends it by itself
+    clearTimeout(coverTimer);
+    coverTimer = setTimeout(() => $("cover").classList.add("gone"), 700 + Math.min(3000, job.nodes * 10));
+  }
+
+  async function open(i) {
+    current = (i + list.length) % list.length;
+    const f = list[current];
+    $("v-kind").textContent = f.kind;
+    $("v-title").textContent = f.title;
+    $("v-case").hidden = !f.case;
+    if (f.case) $("v-case").href = CASES + f.case;
+    clearTimeout(coverTimer);
+    $("cover-img").src = poster(f);
+    $("cover").classList.remove("gone");
+    $("cover-msg").textContent = ready ? "Opening it in n8n's canvas…" : "Starting n8n's canvas. It runs n8n's real editor, so the first one takes a few seconds.";
+    startViewer();
+    if (!$("viewer").open) $("viewer").showModal();
+    const wf = await load(f);
+    if (list[current] !== f) return; // moved on meanwhile
+    const job = { wf: { nodes: wf.nodes, connections: wf.connections }, nodes: wf.nodes.length };
+    if (ready) send(job); else wanted = job;
+  }
+  $("v-prev").onclick = () => open(current - 1);
+  $("v-next").onclick = () => open(current + 1);
+  $("v-close").onclick = () => $("viewer").close();
+  $("viewer").addEventListener("close", () => opener?.focus());
+  $("viewer").addEventListener("click", (e) => { if (e.target === $("viewer")) $("viewer").close(); });
+
+  // ---- the cards
+  try {
+    list = await fetch(REPO + "data/workflows/index.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    $("grid").replaceChildren(...list.map((f, i) => {
+      const img = el("img", { src: poster(f), alt: `${f.title}: the whole workflow in n8n's canvas`, width: 1116, height: 600, loading: i < 4 ? "eager" : "lazy", decoding: "async" });
+      const btn = el("button", { className: "poster", type: "button", ariaLabel: `Open ${f.title} in n8n's canvas` }, img, el("span", { className: "open", textContent: "Explore in n8n" }));
+      btn.onclick = () => { opener = btn; open(i); };
+      const facts = [`${f.stats.nodes.toLocaleString("en-US")} nodes`, ...f.stats.apps.slice(0, 5)].join("  ·  ");
+      const card = el("article", { className: "card", id: f.slug }, btn,
+        el("p", { className: "kind", textContent: f.kind }), el("h2", { textContent: f.title }),
+        el("p", { className: "how", textContent: f.how }), el("p", { className: "facts", textContent: facts }));
+      if (f.case) card.append(el("p", { className: "more" }, el("a", { href: CASES + f.case, textContent: "Read the case study ↗" })));
+      return card;
+    }));
     if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+    // start n8n's canvas in the background where that is cheap, so opening a workflow is quick
+    const c = navigator.connection;
+    const roomy = !(c && (c.saveData || /2g/.test(c.effectiveType || ""))) && matchMedia("(min-width: 761px) and (pointer: fine)").matches;
+    if (roomy) (window.requestIdleCallback || setTimeout)(startViewer, { timeout: 1500 });
   } catch {
-    flowsEl.replaceChildren(el("p", { className: "state" }, "Couldn't load the workflows just now. Try again in a moment, or see them on ", el("a", { href: "https://github.com/MrKatha", textContent: "my GitHub profile" }), "."));
+    $("grid").replaceChildren(el("p", { className: "state" }, "Couldn't load the workflows just now. Try again in a moment, or see them on ", el("a", { href: "https://github.com/MrKatha", textContent: "my GitHub profile" }), "."));
   }
 </script>
 </body>
