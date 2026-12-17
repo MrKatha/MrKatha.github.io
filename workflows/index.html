@@ -45,9 +45,10 @@
   h2 { font-size: 28px; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 8px; }
   .how { font-size: 15px; color: var(--fg2); margin: 0 0 8px; max-width: 46em; }
   .facts { font: 12px/1.5 var(--mono); color: var(--fg3); margin: 0 0 24px; }
-  .canvas { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
+  /* the canvas keeps its height before n8n's component has loaded, so the page does not jump (and #links land) */
+  .canvas { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); min-height: 562px; }
   n8n-demo { display: block; --n8n-workflow-min-height: 560px; --n8n-iframe-border-radius: 0; --n8n-overlay-background-color: var(--accent); --n8n-interact-button-color: #0A0A0A; }
-  @media (max-width: 760px) { h1 { font-size: 28px; } .lead { font-size: 17px; } n8n-demo { --n8n-workflow-min-height: 400px; } }
+  @media (max-width: 760px) { h1 { font-size: 28px; } .lead { font-size: 17px; } n8n-demo { --n8n-workflow-min-height: 400px; } .canvas { min-height: 0; } }
   .more { margin: 16px 0 0; font-size: 15px; }
   .state { color: var(--fg2); }
   footer { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 13px; color: var(--fg2); }
